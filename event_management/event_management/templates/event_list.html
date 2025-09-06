@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="event-list">
+  <h2>Upcoming Events</h2>
+
+  <form method="get" class="filter-form">
+    <input type="text" name="q" placeholder="Search title or description..." value="{{ request.GET.q }}">
+
+    <select name="category">
+      <option value="">All Categories</option>
+      {% for cat in categories %}
+        <option value="{{ cat.id }}" {% if request.GET.category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+      {% endfor %}
+    </select>
+
+    <input type="date" name="start" value="{{ request.GET.start }}">
+    <input type="date" name="end" value="{{ request.GET.end }}">
+
+    <button type="submit">Search</button>
+  </form>
+
+  <hr>
+
+  {% for event in events %}
+    <div class="event-card">
+      <h3><a href="{% url 'event_detail' event.id %}">{{ event.title }}</a></h3>
+      <p><strong>When:</strong> {{ event.start_time|date:"D M d, Y H:i" }} – {{ event.end_time|date:"H:i" }}</p>
+      <p><strong>Where:</strong> {{ event.venue }}</p>
+      <p>{{ event.description|truncatewords:25 }}</p>
+    </div>
+  {% empty %}
+    <p>No events found.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="event-detail">
+  <h2>{{ event.title }}</h2>
+  <p><strong>When:</strong> {{ event.start_time }} - {{ event.end_time }}</p>
+  <p><strong>Where:</strong> {{ event.venue }}</p>
+  <p><strong>Description:</strong> {{ event.description }}</p>
+
+  {% if user.is_authenticated %}
+    {% if user in attendees %}
+      <p>✅ You have RSVP'd to this event.</p>
+    {% else %}
+      <form method="post" action="{% url 'rsvp_event' event.id %}">
+        {% csrf_token %}
+        <button type="submit">RSVP / Attend</button>
+      </form>
+    {% endif %}
+  {% else %}
+    <p><a href="{% url 'login' %}">Login</a> to RSVP</p>
+  {% endif %}
+
+  <h3>Attendees ({{ attendees.count }})</h3>
+  <ul>
+    {% for attendee in attendees %}
+      <li>{{ attendee.username }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}
